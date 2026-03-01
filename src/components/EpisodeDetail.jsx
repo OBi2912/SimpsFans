@@ -70,11 +70,11 @@ const EpisodeDetail = ({ id, onBack }) => {
             </button>
 
             <div className="glass-panel" style={{ overflow: 'hidden' }}>
-                <div style={{
+                <div className="detail-grid" style={{
                     display: 'grid',
                     gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))'
                 }}>
-                    <div style={{ background: '#000', height: '350px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div className="detail-image-section" style={{ background: '#000', height: '350px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                         <img
                             src={`https://cdn.thesimpsonsapi.com/500${episode.image_path}`}
                             alt={episode.name}
@@ -82,12 +82,12 @@ const EpisodeDetail = ({ id, onBack }) => {
                         />
                     </div>
 
-                    <div style={{ padding: '3rem' }}>
+                    <div className="detail-info-section" style={{ padding: '3rem' }}>
                         <div style={{ marginBottom: '2rem' }}>
                             <span style={{ fontSize: '1rem', fontWeight: '800', color: 'var(--accent-color)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
                                 {t.char_season} {episode.season} • {t.char_ep} {episode.episode_number}
                             </span>
-                            <h2 className="simpsons-font" style={{ fontSize: '3rem', marginTop: '0.5rem' }}>{episode.name}</h2>
+                            <h2 className="simpsons-font detail-title" style={{ fontSize: '3rem', marginTop: '0.5rem' }}>{episode.name}</h2>
                         </div>
 
                         <div style={{ display: 'flex', gap: '1rem', marginBottom: '2rem', color: 'var(--text-secondary)' }}>

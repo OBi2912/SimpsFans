@@ -124,9 +124,9 @@ const CharacterList = () => {
             </div>
 
             {totalPages > 1 && (
-                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '1.5rem', marginTop: '4rem', padding: '2rem 0', borderTop: '1px solid var(--card-border)' }}>
+                <div className="pagination-container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '1.5rem', marginTop: '4rem', padding: '2rem 0', borderTop: '1px solid var(--card-border)' }}>
                     <button
-                        className="btn btn-secondary"
+                        className="btn btn-secondary nav-btn"
                         onClick={() => setPage(p => Math.max(1, p - 1))}
                         disabled={page === 1}
                         style={{
@@ -143,7 +143,7 @@ const CharacterList = () => {
                     </span>
 
                     <button
-                        className="btn btn-secondary"
+                        className="btn btn-secondary nav-btn"
                         onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                         disabled={page === totalPages}
                         style={{

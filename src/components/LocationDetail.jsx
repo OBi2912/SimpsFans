@@ -70,11 +70,11 @@ const LocationDetail = ({ id, onBack }) => {
             </button>
 
             <div className="glass-panel" style={{ overflow: 'hidden' }}>
-                <div style={{
+                <div className="detail-grid" style={{
                     display: 'grid',
                     gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))'
                 }}>
-                    <div style={{ background: 'var(--gift-bg)', padding: '3rem', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRight: '1px solid var(--card-border)' }}>
+                    <div className="detail-image-section" style={{ background: 'var(--gift-bg)', padding: '3rem', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRight: '1px solid var(--card-border)' }}>
                         <img
                             src={`https://cdn.thesimpsonsapi.com/500${location.image_path}`}
                             alt={location.name}
@@ -86,8 +86,8 @@ const LocationDetail = ({ id, onBack }) => {
                         />
                     </div>
 
-                    <div style={{ padding: '3rem' }}>
-                        <h2 className="simpsons-font" style={{ fontSize: '3.5rem', marginBottom: '1rem', color: 'var(--simpson-yellow)', textShadow: '2px 2px 0 #000' }}>
+                    <div className="detail-info-section" style={{ padding: '3rem' }}>
+                        <h2 className="simpsons-font detail-title" style={{ fontSize: '3.5rem', marginBottom: '1rem', color: 'var(--simpson-yellow)', textShadow: '2px 2px 0 #000' }}>
                             {translateData(location.name, language)}
                         </h2>
 

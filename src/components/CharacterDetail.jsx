@@ -71,12 +71,12 @@ const CharacterDetail = ({ id, onBack }) => {
             </button>
 
             <div className="glass-panel" style={{ padding: '0', overflow: 'hidden' }}>
-                <div style={{
+                <div className="detail-grid" style={{
                     display: 'grid',
                     gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
                 }}>
                     {/* Portrait Section */}
-                    <div style={{
+                    <div className="detail-image-section" style={{
                         background: 'var(--gift-bg)',
                         display: 'flex',
                         alignItems: 'center',
@@ -97,9 +97,9 @@ const CharacterDetail = ({ id, onBack }) => {
                     </div>
 
                     {/* Stats Section */}
-                    <div style={{ padding: '3rem' }}>
+                    <div className="detail-info-section" style={{ padding: '3rem' }}>
                         <div style={{ marginBottom: '2rem' }}>
-                            <h2 className="simpsons-font" style={{ fontSize: '3.5rem', marginBottom: '0.5rem', color: 'var(--simpson-yellow)', textShadow: '2px 2px 0 #000' }}>
+                            <h2 className="simpsons-font detail-title" style={{ fontSize: '3.5rem', marginBottom: '0.5rem', color: 'var(--simpson-yellow)', textShadow: '2px 2px 0 #000' }}>
                                 {translateData(character.name, language)}
                             </h2>
                             <span className={`status-badge ${character.status ? character.status.toLowerCase() : 'unknown'}`} style={{ fontSize: '1rem', padding: '0.4rem 1rem' }}>

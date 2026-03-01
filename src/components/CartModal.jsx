@@ -22,7 +22,10 @@ const CartModal = ({ isOpen, onClose }) => {
     // Keyboard listener for Escape key
     useEffect(() => {
         const handleKeyDown = (e) => {
-            if (e.key === 'Escape' || e.key === 'x' || e.key === 'X') onClose();
+            if (e.key === 'Escape') onClose();
+            if ((e.key === 'x' || e.key === 'X') && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+                onClose();
+            }
         };
         if (isOpen) {
             window.addEventListener('keydown', handleKeyDown);
@@ -79,7 +82,7 @@ const CartModal = ({ isOpen, onClose }) => {
         }, 1500);
     };
 
-    if (!isOpen && step !== 'success') return null;
+    if (!isOpen) return null;
 
     return (
         <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
@@ -135,7 +138,7 @@ const CartModal = ({ isOpen, onClose }) => {
                             ) : (
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                                     {cart.map(item => (
-                                        <div key={item.id} style={{
+                                        <div key={item.id} className="cart-item" style={{
                                             display: 'flex',
                                             gap: '1.5rem',
                                             background: 'var(--card-bg)',
@@ -144,7 +147,7 @@ const CartModal = ({ isOpen, onClose }) => {
                                             border: '1px solid var(--card-border)',
                                             alignItems: 'center'
                                         }}>
-                                            <div style={{
+                                            <div className="cart-item-img-container" style={{
                                                 width: '100px',
                                                 height: '100px',
                                                 background: 'var(--gift-bg)',
@@ -397,6 +400,30 @@ const CartModal = ({ isOpen, onClose }) => {
                 @keyframes fadeIn {
                     from { opacity: 0; transform: scale(0.95); }
                     to { opacity: 1; transform: scale(1); }
+                }
+
+                @media (max-width: 640px) {
+                    .modal-content {
+                        width: 96% !important;
+                        max-height: calc(100vh - 2rem) !important;
+                    }
+                    .modal-content > div {
+                        padding: 1.5rem !important;
+                    }
+                    .modal-content h2.simpsons-font {
+                        font-size: 2.25rem !important;
+                    }
+                    .cart-item {
+                        padding: 1rem !important;
+                        gap: 1rem !important;
+                    }
+                    .cart-item-img-container {
+                        width: 70px !important;
+                        height: 70px !important;
+                    }
+                    .payment-choice {
+                        padding: 1rem !important;
+                    }
                 }
             `}} />
         </div>
