@@ -7,7 +7,12 @@ import LocationDetail from './LocationDetail';
 const LocationCard = ({ location, onClick }) => {
     const { language } = useStore();
     const t = translations[language];
-    const imageUrl = `https://cdn.thesimpsonsapi.com/500${location.image_path}`;
+
+    // Ensure we have a valid image path, fallback to a placeholder if needed
+    const imagePath = location.image_path || '';
+    const imageUrl = imagePath
+        ? `https://cdn.thesimpsonsapi.com/500${imagePath}`
+        : 'https://placehold.co/500x300?text=No+Image';
 
     return (
         <div
@@ -15,28 +20,32 @@ const LocationCard = ({ location, onClick }) => {
             style={{ display: 'flex', flexDirection: 'column', height: '100%', cursor: 'pointer', overflow: 'hidden' }}
             onClick={() => onClick(location.id)}
         >
-            <div style={{ width: '100%', height: '220px', backgroundColor: '#f1f5f9', overflow: 'hidden', position: 'relative' }}>
+            <div className="card-image-wrap" style={{ height: '220px', backgroundColor: 'var(--gift-bg)' }}>
                 <img
                     src={imageUrl}
                     alt={location.name}
                     loading="lazy"
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.5s ease', opacity: 0.95 }}
+                    onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = 'https://placehold.co/500x300?text=Image+Not+Found';
+                    }}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.95 }}
                 />
                 <div style={{ position: 'absolute', bottom: '10px', left: '10px', display: 'flex', gap: '5px' }}>
                     {location.town && (
-                        <span style={{ background: 'var(--bart-red)', color: '#fff', fontSize: '0.75rem', padding: '0.2rem 0.6rem', borderRadius: '4px', fontWeight: 'bold' }}>
+                        <span style={{ background: 'var(--bart-red)', color: '#fff', fontSize: '0.75rem', padding: '0.2rem 0.6rem', borderRadius: '4px', fontWeight: 'bold', boxShadow: '0 2px 5px rgba(0,0,0,0.2)' }}>
                             {translateData(location.town, language)}
                         </span>
                     )}
                 </div>
             </div>
             <div className="card-content" style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '1.5rem' }}>
-                <h3 style={{ fontSize: '1.5rem', fontFamily: 'Outfit', fontWeight: '800', marginBottom: '0.5rem', color: 'var(--text-primary)', lineHeight: '1.2' }}>
+                <h3 className="card-title" style={{ fontSize: '1.5rem', marginBottom: '0.5rem', color: 'var(--text-primary)', lineHeight: '1.2' }}>
                     {translateData(location.name, language)}
                 </h3>
                 {location.use && (
                     <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '1rem', fontWeight: '600' }}>
-                        {t.loc_function}: {translateData(location.use, language)}
+                        {t.loc_function || 'Function'}: {translateData(location.use, language)}
                     </p>
                 )}
             </div>
@@ -63,7 +72,7 @@ const LocationList = () => {
                 if (!res.ok) throw new Error('Failed to fetch locations');
                 const data = await res.json();
 
-                setLocations(data.results || data);
+                setLocations(data.results || []);
                 if (data.pages) setTotalPages(data.pages);
             } catch (err) {
                 setError(err.message);
@@ -131,7 +140,7 @@ const LocationList = () => {
                         &larr; {t.prev}
                     </button>
 
-                    <span style={{ fontWeight: '800', fontFamily: 'Outfit', fontSize: '1.1rem', color: 'var(--text-primary)' }}>
+                    <span style={{ fontWeight: '800', fontSize: '1.1rem', color: 'var(--text-primary)' }}>
                         {t.page} {page} {t.of} {totalPages}
                     </span>
 

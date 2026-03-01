@@ -25,9 +25,18 @@ const LocationDetail = ({ id, onBack }) => {
             }
         };
         fetchLocation();
+    }, [id]);
+
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape' || e.key === 'x' || e.key === 'X') onBack();
+        };
+        window.addEventListener('keydown', handleKeyDown);
 
         window.scrollTo(0, 0);
-    }, [id]);
+
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [id, onBack]);
 
     if (loading) {
         return (
@@ -41,7 +50,7 @@ const LocationDetail = ({ id, onBack }) => {
     if (error) {
         return (
             <div style={{ textAlign: 'center', padding: '4rem 1rem' }}>
-                <h2 style={{ color: 'var(--bart-red)' }}>D'oh! Error loading details.</h2>
+                <h2 style={{ color: 'var(--bart-red)' }}>D'oh! Error loading location.</h2>
                 <p>{error}</p>
                 <button className="btn btn-primary" onClick={onBack} style={{ marginTop: '1rem' }}>Back to Locations</button>
             </div>
@@ -50,42 +59,55 @@ const LocationDetail = ({ id, onBack }) => {
 
     if (!location) return null;
 
-    const imageUrl = `https://cdn.thesimpsonsapi.com/1280${location.image_path}`;
-
     return (
-        <div className="animate-fade-in">
-            <button className="btn btn-secondary" style={{ marginBottom: '2rem' }} onClick={onBack}>
-                &larr; {t.loc_back}
+        <div className="animate-fade-in" style={{ paddingBottom: '4rem' }}>
+            <button
+                className="btn btn-secondary"
+                onClick={onBack}
+                style={{ marginBottom: '2rem' }}
+            >
+                &larr; Back to Locations
             </button>
 
             <div className="glass-panel" style={{ overflow: 'hidden' }}>
-                <div style={{ width: '100%', height: '400px', backgroundColor: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <img src={imageUrl} alt={location.name} style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.9 }} />
-                </div>
-
-                <div style={{ padding: '3rem' }}>
-                    <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
-                        {location.use && (
-                            <span className="status-badge" style={{ background: 'var(--homer-blue)', color: '#fff', fontSize: '1rem', padding: '0.4rem 1rem' }}>
-                                {t.loc_function}: {translateData(location.use, language)}
-                            </span>
-                        )}
-                        {location.town && (
-                            <span className="status-badge" style={{ background: 'var(--simpson-yellow)', color: '#000', fontSize: '1rem', padding: '0.4rem 1rem' }}>
-                                {t.loc_town}: {translateData(location.town, language)}
-                            </span>
-                        )}
+                <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))'
+                }}>
+                    <div style={{ background: 'var(--gift-bg)', padding: '3rem', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRight: '1px solid var(--card-border)' }}>
+                        <img
+                            src={`https://cdn.thesimpsonsapi.com/500${location.image_path}`}
+                            alt={location.name}
+                            onError={(e) => {
+                                e.target.onerror = null;
+                                e.target.src = 'https://placehold.co/1280x720?text=Location+Image+Not+Found';
+                            }}
+                            style={{ maxWidth: '100%', borderRadius: '15px', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}
+                        />
                     </div>
 
-                    <h2 className="simpsons-font" style={{ fontSize: '3.5rem', marginBottom: '1.5rem', color: 'var(--text-primary)' }}>
-                        {translateData(location.name, language)}
-                    </h2>
+                    <div style={{ padding: '3rem' }}>
+                        <h2 className="simpsons-font" style={{ fontSize: '3.5rem', marginBottom: '1rem', color: 'var(--simpson-yellow)', textShadow: '2px 2px 0 #000' }}>
+                            {translateData(location.name, language)}
+                        </h2>
 
-                    <div style={{ background: 'rgba(0,0,0,0.03)', padding: '2rem', borderRadius: '12px', borderLeft: '4px solid var(--accent-color)' }}>
-                        <h3 style={{ fontFamily: 'Outfit', fontSize: '1.5rem', marginBottom: '1rem' }}>{t.loc_overview}</h3>
-                        <p style={{ fontSize: '1.1rem', lineHeight: '1.8', color: 'var(--text-secondary)' }}>
-                            {t.loc_explore} {translateData(location.name, language)}.
-                        </p>
+                        <div style={{ display: 'grid', gap: '1.5rem', marginBottom: '2.5rem' }}>
+                            <div style={{ borderBottom: '1px solid var(--card-border)', paddingBottom: '1rem' }}>
+                                <span style={{ display: 'block', color: 'var(--text-secondary)', fontSize: '0.8rem', textTransform: 'uppercase', marginBottom: '0.3rem' }}>🏙️ {t.loc_town}</span>
+                                <span style={{ fontSize: '1.25rem', fontWeight: '800' }}>{location.town || 'Springfield'}</span>
+                            </div>
+                            <div style={{ borderBottom: '1px solid var(--card-border)', paddingBottom: '1rem' }}>
+                                <span style={{ display: 'block', color: 'var(--text-secondary)', fontSize: '0.8rem', textTransform: 'uppercase', marginBottom: '0.3rem' }}>🏢 {t.loc_use}</span>
+                                <span style={{ fontSize: '1.25rem', fontWeight: '800' }}>{translateData(location.use, language) || 'N/A'}</span>
+                            </div>
+                        </div>
+
+                        <div className="quote-box" style={{ background: 'rgba(255,217,15,0.05)', border: '1px dashed var(--simpson-yellow)' }}>
+                            <h4 style={{ color: 'var(--simpson-yellow)', marginBottom: '0.5rem' }}>Springfield Heritage</h4>
+                            <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
+                                One of the most iconic spots in Springfield history. Visitors are welcome, but watch out for Snake!
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>

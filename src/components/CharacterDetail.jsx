@@ -25,10 +25,19 @@ const CharacterDetail = ({ id, onBack }) => {
             }
         };
         fetchCharacter();
+    }, [id]);
+
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape' || e.key === 'x' || e.key === 'X') onBack();
+        };
+        window.addEventListener('keydown', handleKeyDown);
 
         // Scroll to top when rendering details
         window.scrollTo(0, 0);
-    }, [id]);
+
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [id, onBack]);
 
     if (loading) {
         return (
@@ -51,82 +60,84 @@ const CharacterDetail = ({ id, onBack }) => {
 
     if (!character) return null;
 
-    const translateApiString = (str, type) => {
-        if (!str) return '';
-        const key = `api_${type}_${str.toLowerCase()}`;
-        return t[key] || str;
-    };
-
-    const imageUrl = `https://cdn.thesimpsonsapi.com/500${character.portrait_path}`;
-
     return (
-        <div className="animate-fade-in">
-            <button className="btn btn-secondary" style={{ marginBottom: '2rem' }} onClick={onBack}>
+        <div className="animate-fade-in" style={{ paddingBottom: '4rem' }}>
+            <button
+                className="btn btn-secondary"
+                onClick={onBack}
+                style={{ marginBottom: '2rem' }}
+            >
                 &larr; {t.char_back}
             </button>
 
-            <div className="glass-panel" style={{ padding: '2.5rem', display: 'flex', gap: '3rem', flexWrap: 'wrap' }}>
-                <div style={{ flex: '1 1 300px', textAlign: 'center', background: 'var(--gift-bg)', borderRadius: '20px', padding: '2rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <img src={imageUrl} alt={character.name} style={{ maxWidth: '100%', maxHeight: '400px', objectFit: 'contain', filter: 'drop-shadow(0 15px 25px rgba(0,0,0,0.2))' }} />
-                </div>
-
-                <div style={{ flex: '2 1 400px' }}>
-                    <h2 className="simpsons-font" style={{ fontSize: '3.5rem', marginBottom: '0.5rem', color: 'var(--accent-color)', textShadow: '1px 1px 0 rgba(0,0,0,0.1)' }}>
-                        {translateData(character.name, language)}
-                    </h2>
-
-                    <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '2rem', flexWrap: 'wrap' }}>
-                        <span className={`status-badge ${character.status ? character.status.toLowerCase() : 'unknown'}`} style={{ marginBottom: 0, fontSize: '0.85rem' }}>
-                            {character.status ? translateApiString(character.status, 'status') : t.char_unknown}
-                        </span>
-                        {character.gender && <span className="status-badge" style={{ background: 'var(--homer-blue)', color: '#fff', marginBottom: 0, fontSize: '0.85rem' }}>{translateApiString(character.gender, 'gender')}</span>}
-                        {character.age && <span className="status-badge" style={{ background: 'var(--simpson-yellow)', color: '#000', marginBottom: 0, fontSize: '0.85rem' }}>{t.char_age}: {character.age}</span>}
+            <div className="glass-panel" style={{ padding: '0', overflow: 'hidden' }}>
+                <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+                }}>
+                    {/* Portrait Section */}
+                    <div style={{
+                        background: 'var(--gift-bg)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '3rem',
+                        borderRight: '1px solid var(--card-border)'
+                    }}>
+                        <img
+                            src={`https://cdn.thesimpsonsapi.com/500${character.portrait_path}`}
+                            alt={character.name}
+                            style={{
+                                maxWidth: '100%',
+                                maxHeight: '450px',
+                                filter: 'drop-shadow(0 20px 30px rgba(0,0,0,0.3))',
+                                transform: 'rotate(-2deg)'
+                            }}
+                        />
                     </div>
 
-                    <p style={{ fontSize: '1.1rem', marginBottom: '2rem', lineHeight: '1.7', color: 'var(--text-secondary)' }}>
-                        <strong>{t.char_occupation}:</strong> {translateData(character.occupation, language) || 'N/A'}<br />
-                        {character.birthdate && <span><strong>{t.char_birthdate}:</strong> {character.birthdate}</span>}
-                    </p>
-
-                    <div style={{ background: 'rgba(0,0,0,0.03)', padding: '1.5rem', borderRadius: '12px', borderLeft: '4px solid var(--bart-red)', marginBottom: '2rem' }}>
-                        <p style={{ fontSize: '1.05rem', lineHeight: '1.8' }}>
-                            {character.description || (character.phrases && character.phrases.length > 0 ? `"${character.phrases[0]}"` : translateData('Detailed description currently unavailable for this resident.', language))}
-                        </p>
-                    </div>
-
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
-                        {character.first_appearance_ep && (
-                            <div style={{ background: 'var(--card-bg)', border: '1px solid var(--card-border)', padding: '1.25rem', borderRadius: '12px' }}>
-                                <h4 style={{ color: 'var(--text-primary)', marginBottom: '0.5rem', fontFamily: 'Outfit', fontWeight: '800' }}>{t.char_first_ep}</h4>
-                                <p style={{ fontWeight: '600', color: 'var(--accent-color)' }}>{character.first_appearance_ep.name}</p>
-                                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>{t.char_season} {character.first_appearance_ep.season}, {t.char_ep} {character.first_appearance_ep.episode_number}</p>
-                                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{character.first_appearance_ep.airdate}</p>
-                            </div>
-                        )}
-
-                        {character.first_appearance_sh && (
-                            <div style={{ background: 'var(--card-bg)', border: '1px solid var(--card-border)', padding: '1.25rem', borderRadius: '12px' }}>
-                                <h4 style={{ color: 'var(--text-primary)', marginBottom: '0.5rem', fontFamily: 'Outfit', fontWeight: '800' }}>{t.char_first_sh}</h4>
-                                <p style={{ fontWeight: '600', color: 'var(--accent-color)' }}>{character.first_appearance_sh.name}</p>
-                                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>{t.char_season} {character.first_appearance_sh.season}, {t.char_ep} {character.first_appearance_sh.episode_number}</p>
-                                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{character.first_appearance_sh.airdate}</p>
-                            </div>
-                        )}
-                    </div>
-
-                    {character.phrases && character.phrases.length > 0 && (
-                        <div>
-                            <h4 style={{ color: 'var(--text-primary)', marginBottom: '1rem', fontFamily: 'Outfit', fontSize: '1.25rem', fontWeight: '800' }}>{t.char_quotes}</h4>
-                            <ul style={{ listStyleType: 'none', paddingLeft: '0', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                                {character.phrases.slice(0, 5).map((phrase, idx) => (
-                                    <li key={idx} style={{ position: 'relative', paddingLeft: '1.5rem', color: 'var(--text-secondary)' }}>
-                                        <span style={{ position: 'absolute', left: 0, color: 'var(--simpson-yellow)', fontWeight: 'bold' }}>"</span>
-                                        {translateData(phrase, language)}
-                                    </li>
-                                ))}
-                            </ul>
+                    {/* Stats Section */}
+                    <div style={{ padding: '3rem' }}>
+                        <div style={{ marginBottom: '2rem' }}>
+                            <h2 className="simpsons-font" style={{ fontSize: '3.5rem', marginBottom: '0.5rem', color: 'var(--simpson-yellow)', textShadow: '2px 2px 0 #000' }}>
+                                {translateData(character.name, language)}
+                            </h2>
+                            <span className={`status-badge ${character.status ? character.status.toLowerCase() : 'unknown'}`} style={{ fontSize: '1rem', padding: '0.4rem 1rem' }}>
+                                {character.status ? (t[`api_status_${character.status.toLowerCase()}`] || character.status) : t.char_unknown}
+                            </span>
                         </div>
-                    )}
+
+                        <div style={{ display: 'grid', gap: '1.25rem', marginBottom: '2.5rem' }}>
+                            <div style={{ display: 'flex', gap: '1rem', borderBottom: '1px solid var(--card-border)', paddingBottom: '0.75rem' }}>
+                                <span style={{ color: 'var(--text-secondary)', fontWeight: '600', minWidth: '120px' }}>💼 {t.char_occupation}:</span>
+                                <span style={{ fontWeight: '800' }}>{translateData(character.occupation, language) || 'N/A'}</span>
+                            </div>
+                            <div style={{ display: 'flex', gap: '1rem', borderBottom: '1px solid var(--card-border)', paddingBottom: '0.75rem' }}>
+                                <span style={{ color: 'var(--text-secondary)', fontWeight: '600', minWidth: '120px' }}>🎂 {t.char_birthdate}:</span>
+                                <span style={{ fontWeight: '800' }}>{character.birthdate || 'N/A'}</span>
+                            </div>
+                            <div style={{ display: 'flex', gap: '1rem', borderBottom: '1px solid var(--card-border)', paddingBottom: '0.75rem' }}>
+                                <span style={{ color: 'var(--text-secondary)', fontWeight: '600', minWidth: '120px' }}>👤 {t.char_gender}:</span>
+                                <span style={{ fontWeight: '800' }}>{character.gender ? (t[`api_gender_${character.gender.toLowerCase()}`] || character.gender) : 'N/A'}</span>
+                            </div>
+                        </div>
+
+                        {character.phrases && character.phrases.length > 0 && (
+                            <div>
+                                <h3 className="font-bold mb-4" style={{ color: 'var(--text-primary)', borderLeft: '4px solid var(--simpson-yellow)', paddingLeft: '1rem' }}>
+                                    {t.char_quotes}
+                                </h3>
+                                <ul style={{ listStyle: 'none', padding: 0, display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                                    {character.phrases.slice(0, 5).map((phrase, idx) => (
+                                        <li key={idx} style={{ position: 'relative', paddingLeft: '1.5rem', color: 'var(--text-secondary)' }}>
+                                            <span style={{ position: 'absolute', left: 0, color: 'var(--simpson-yellow)', fontWeight: 'bold' }}>"</span>
+                                            {translateData(phrase, language)}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                    </div>
                 </div>
             </div>
         </div>

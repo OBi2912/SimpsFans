@@ -6,11 +6,14 @@ import EpisodeList from './components/EpisodeList';
 import LocationList from './components/LocationList';
 import PaginationGuide from './components/PaginationGuide';
 import Shop from './components/Shop';
+import CartModal from './components/CartModal';
 import './App.css';
 
 function App() {
   const [activeTab, setActiveTab] = useState('characters');
   const [isDarkMode, setIsDarkMode] = useState(false);
+
+  const [isCartOpen, setIsCartOpen] = useState(false);
 
   // Apply theme class to document element
   useEffect(() => {
@@ -30,6 +33,7 @@ function App() {
         setActiveTab={setActiveTab}
         toggleTheme={toggleTheme}
         isDarkMode={isDarkMode}
+        onOpenCart={() => setIsCartOpen(true)}
       />
 
       <main className="container main-content">
@@ -41,6 +45,7 @@ function App() {
       </main>
 
       <Footer />
+      <CartModal isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
     </div>
   );
 }

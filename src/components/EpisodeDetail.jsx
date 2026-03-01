@@ -25,9 +25,18 @@ const EpisodeDetail = ({ id, onBack }) => {
             }
         };
         fetchEpisode();
+    }, [id]);
+
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape' || e.key === 'x' || e.key === 'X') onBack();
+        };
+        window.addEventListener('keydown', handleKeyDown);
 
         window.scrollTo(0, 0);
-    }, [id]);
+
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [id, onBack]);
 
     if (loading) {
         return (
@@ -41,7 +50,7 @@ const EpisodeDetail = ({ id, onBack }) => {
     if (error) {
         return (
             <div style={{ textAlign: 'center', padding: '4rem 1rem' }}>
-                <h2 style={{ color: 'var(--bart-red)' }}>D'oh! Error loading details.</h2>
+                <h2 style={{ color: 'var(--bart-red)' }}>D'oh! Error loading episode.</h2>
                 <p>{error}</p>
                 <button className="btn btn-primary" onClick={onBack} style={{ marginTop: '1rem' }}>Back to Episodes</button>
             </div>
@@ -50,41 +59,47 @@ const EpisodeDetail = ({ id, onBack }) => {
 
     if (!episode) return null;
 
-    const imageUrl = `https://cdn.thesimpsonsapi.com/1280${episode.image_path}`;
-
     return (
-        <div className="animate-fade-in">
-            <button className="btn btn-secondary" style={{ marginBottom: '2rem' }} onClick={onBack}>
-                &larr; {language === 'es' ? 'Volver a Episodios' : 'Back to Episodes'}
+        <div className="animate-fade-in" style={{ paddingBottom: '4rem' }}>
+            <button
+                className="btn btn-secondary"
+                onClick={onBack}
+                style={{ marginBottom: '2rem' }}
+            >
+                &larr; Back to Episodes
             </button>
 
             <div className="glass-panel" style={{ overflow: 'hidden' }}>
-                <div style={{ width: '100%', height: '400px', backgroundColor: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <img src={imageUrl} alt={episode.name} style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.85 }} />
-                </div>
-
-                <div style={{ padding: '3rem' }}>
-                    <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
-                        <span className="status-badge" style={{ background: 'var(--homer-blue)', color: '#fff', fontSize: '1rem', padding: '0.4rem 1rem' }}>
-                            {t.char_season} {episode.season}
-                        </span>
-                        <span className="status-badge" style={{ background: 'var(--simpson-yellow)', color: '#000', fontSize: '1rem', padding: '0.4rem 1rem' }}>
-                            {t.char_ep} {episode.episode_number}
-                        </span>
-                        <span className="status-badge" style={{ background: 'var(--marge-green)', color: '#fff', fontSize: '1rem', padding: '0.4rem 1rem' }}>
-                            {t.ep_aired}: {episode.airdate}
-                        </span>
+                <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))'
+                }}>
+                    <div style={{ background: '#000', height: '350px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <img
+                            src={`https://cdn.thesimpsonsapi.com/500${episode.image_path}`}
+                            alt={episode.name}
+                            style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.8 }}
+                        />
                     </div>
 
-                    <h2 className="simpsons-font" style={{ fontSize: '3.5rem', marginBottom: '1.5rem', color: 'var(--text-primary)' }}>
-                        {episode.name}
-                    </h2>
+                    <div style={{ padding: '3rem' }}>
+                        <div style={{ marginBottom: '2rem' }}>
+                            <span style={{ fontSize: '1rem', fontWeight: '800', color: 'var(--accent-color)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+                                {t.char_season} {episode.season} • {t.char_ep} {episode.episode_number}
+                            </span>
+                            <h2 className="simpsons-font" style={{ fontSize: '3rem', marginTop: '0.5rem' }}>{episode.name}</h2>
+                        </div>
 
-                    <div style={{ background: 'rgba(0,0,0,0.03)', padding: '2rem', borderRadius: '12px', borderLeft: '4px solid var(--accent-color)' }}>
-                        <h3 style={{ fontFamily: 'Outfit', fontSize: '1.5rem', marginBottom: '1rem' }}>{t.ep_synopsis}</h3>
-                        <p style={{ fontSize: '1.1rem', lineHeight: '1.8', color: 'var(--text-secondary)' }}>
-                            {episode.synopsis || translateData('No synopsis available for this episode.', language)}
-                        </p>
+                        <div style={{ display: 'flex', gap: '1rem', marginBottom: '2rem', color: 'var(--text-secondary)' }}>
+                            <strong>📅 {t.ep_aired}:</strong> {episode.airdate}
+                        </div>
+
+                        <div style={{ background: 'rgba(0,0,0,0.03)', padding: '2rem', borderRadius: '15px', borderLeft: '4px solid var(--accent-color)' }}>
+                            <h4 style={{ marginBottom: '1rem', textTransform: 'uppercase', fontSize: '0.8rem', letterSpacing: '0.1em' }}>{t.ep_synopsis}</h4>
+                            <p style={{ fontSize: '1.1rem', lineHeight: '1.7', color: 'var(--text-primary)' }}>
+                                {translateData(episode.synopsis, language) || t.ep_no_synopsis || "No synopsis available for this episode."}
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>

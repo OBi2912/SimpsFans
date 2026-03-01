@@ -23,15 +23,18 @@ export const useStore = create(
                     cart: state.cart.filter((i) => i.id !== itemId),
                 })),
             updateQuantity: (itemId, amount) =>
-                set((state) => ({
-                    cart: state.cart.map((i) => {
-                        if (i.id === itemId) {
-                            const newQuantity = i.quantity + amount;
-                            return newQuantity > 0 ? { ...i, quantity: newQuantity } : i;
-                        }
-                        return i;
-                    }),
-                })),
+                set((state) => {
+                    const existing = state.cart.find((i) => i.id === itemId);
+                    if (!existing) return {};
+                    const newQuantity = existing.quantity + amount;
+                    // If quantity drops to 0 or below, remove the item from cart
+                    if (newQuantity <= 0) {
+                        return { cart: state.cart.filter((i) => i.id !== itemId) };
+                    }
+                    return {
+                        cart: state.cart.map((i) => (i.id === itemId ? { ...i, quantity: newQuantity } : i)),
+                    };
+                }),
             clearCart: () => set({ cart: [] }),
 
             // --- Language State ---
